@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EJC Refrigeração MAQ - App Técnico</title>
+    <style>
+        /* ===== ESTILOS GERAIS ===== */
+        :root {
+            --azul: #007bff;
+            --azul-escuro: #0056b3;
+            --vermelho: #dc3545;
+            --vermelho-escuro: #a71d2a;
+            --preto: #121212;
+            --cinza: #343a40;
+            --cinza-claro: #6c757d;
+            --branco: #ffffff;
+            --texto: #f8f9fa;
+            --sombra: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--preto);
+            color: var(--texto);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ===== CABEÇALHO ===== */
+        header {
+            background: linear-gradient(135deg, var(--preto), var(--cinza));
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid transparent;
+            border-image: linear-gradient(to right, var(--azul), var(--vermelho)) 1;
+            box-shadow: var(--sombra);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        header h1 .ejc { color: var(--branco); }
+        header h1 .refri { color: var(--azul); }
+        header h1 .maq { color: var(--vermelho); }
+
+        header p {
+            margin: 5px 0 0;
+            color: #aaa;
+            font-size: 1rem;
+        }
+
+        /* ===== NAVEGAÇÃO ===== */
+        nav {
+            background: #1a1a1a;
+            padding: 10px 0;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 90px;
+            z-index: 99;
+            gap: 5px;
+        }
+
+        nav a {
+            color: var(--texto);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-weight: 500;
+            transition: background 0.3s, transform 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        nav a:hover,
+        nav a.active {
+            background: linear-gradient(to right, rgba(0,123,255,0.7), rgba(220,53,69,0.7));
+            transform: scale(1.05);
+        }
+
+        /* ===== CONTEÚDO ===== */
+        main {
+            flex: 1;
+            padding: 20px;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 6px solid var(--azul);
+            box-shadow: var(--sombra);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .card-vermelho { border-left-color: var(--vermelho); }
+        .card-destaque {
+            border-left: 6px solid transparent;
+            border-image: linear-gradient(to bottom, var(--azul), var(--vermelho)) 1;
+        }
+
+        /* ===== TÍTULOS ===== */
+        h2 {
+            border-bottom: 2px solid var(--cinza);
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        h2 span { color: var(--azul); }
+        h2 .vermelho { color: var(--vermelho); }
+
+        /* ===== BOTÕES ===== */
+        .btn {
+            display: inline-block;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
+            color: #fff;
+        }
+        .btn-azul { background: var(--azul); }
+        .btn-azul:hover { background: var(--azul-escuro); transform: scale(1.03); }
+
+        .btn-vermelho { background: var(--vermelho); }
+        .btn-vermelho:hover { background: var(--vermelho-escuro); transform: scale(1.03); }
+
+        .btn-full { width: 100%; }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--azul);
+            color: var(--azul);
+        }
+        .btn-outline:hover {
+            background: var(--azul);
+            color: #fff;
+        }
+
+        /* ===== TABELAS ===== */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+        th {
+            background: rgba(255,255,255,0.04);
+            color: #aaa;
+            font-weight: 600;
+        }
+        tr:hover { background: rgba(255,255,255,0.02); }
+
+        /* ===== LISTAS ===== */
+        .list-item {
+            padding: 14px 0;
+            border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .list-item:last-child { border-bottom: none; }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-azul { background: var(--azul); }
+        .badge-vermelho { background: var(--vermelho); }
+        .badge-amarelo { background: #ffc107; color: #000; }
+        .badge-verde { background: #28a745; }
+
+        /* ===== GRIDS ===== */
+        .grid-2,
+        .grid-3,
+        .grid-4 {
+            display: grid;
+            gap: 20px;
+        }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+        /* ===== GRÁFICO SIMPLES (CSS) ===== */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 120px;
+            gap: 10px;
+            padding: 10px 0;
+        }
+        .bar {
+            flex: 1;
+            min-width: 30px;
+            background: var(--azul);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s;
+            text-align: center;
+            color: #fff;
+            font-size: 0.7rem;
+            padding-top: 4px;
+            position: relative;
+        }
+        .bar-vermelho { background: var(--vermelho); }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.aberto {
+            display: flex;
+        }
+        .modal {
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            border: 1px solid #333;
+        }
+        .modal h3 {
+            margin-top: 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+        .modal input,
+        .modal select,
+        .modal textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 16px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+        }
+        .modal .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+            nav a { padding: 6px 12px; font-size: 0.8rem; }
+            .btn { width: 100%; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .bar-chart { height: 80px; }
+        }
+
+        /* ===== RODAPÉ ===== */
+        footer {
+            background: #1a1a1a;
+            color: #aaa;
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid #333;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><span class="ejc">EJC</span> <span class="refri">Refrigeração</span> <span class="maq">MAQ</span></h1>
+    <p>Soluções que Gelam e Funcionam!</p>
+</header>
+
+<nav>
+    <a href="#" class="active" onclick="showSection('inicio')">🏠 Início</a>
+    <a href="#" onclick="showSection('pedidos')">📋 Pedidos</a>
+    <a href="#" onclick="showSection('agenda')">📅 Agenda</a>
+    <a href="#" onclick="showSection('clientes')">👥 Clientes</a>
+    <a href="#" onclick="showSection('estoque')">📦 Estoque</a>
+    <a href="#" onclick="showSection('financeiro')">💰 Financeiro</a>
+    <a href="#" onclick="showSection('planos')">📊 Planos</a>
+    <a href="#" onclick="showSection('catalogo')">🔧 Catálogo</a>
+    <a href="#" onclick="showSection('relatorios')">📈 Relatórios</a>
+</nav>
+
+<main>
+
+    <!-- ===== SEÇÃO INÍCIO ===== -->
+    <section id="inicio" class="content-section active">
+        <h2>Bem‑vindo, <span>Técnico</span> <span style="font-size:0.9rem; font-weight:normal; color:#aaa;">hoje é 26/10/2023</span></h2>
+
+        <div class="grid-3">
+            <div class="card card-azul" style="text-align:center;">
+                <h3 style="margin:0; font-size:1.8rem;">8</h3>
+                <p style="color:#aaa;">Pedidos em Aberto</p>
+            </div>
+            <div class="card card-vermelho" style="text-align:center;">
+                <h3 style="margin:0; font-size:1.8rem;">3</h3>
+                <p style="color:#aaa;">Agendamentos Hoje</p>
+            </div>
+            <div class="card card-destaque" style="text-align:center;">
+                <h3 style="margin:0; font-size:1.8rem;">R$ 4.500</h3>
+                <p style="color:#aaa;">Faturamento Mensal</p>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <button class="btn btn-azul btn-full" onclick="showSection('pedidos')">➕ Novo Pedido</button>
+            <button class="btn btn-vermelho btn-full" onclick="showSection('financeiro')">💰 Novo Recebimento</button>
+        </div>
+
+        <div class="card card-azul">
+            <h3>📌 Últimos Pedidos</h3>
+            <div class="list-item">
+                <span><strong>#1001</strong> – Carlos Silva (Geladeira)</span>
+                <span class="badge badge-amarelo">Aberto</span>
+            </div>
+            <div class="list-item">
+                <span><strong>#1002</strong> – Maria Souza (Máq. Lavar)</span>
+                <span class="badge badge-azul">Orçamento</span>
+            </div>
+            <div class="list-item">
+                <span><strong>#1003</strong> – João Pereira (Freezer)</span>
+                <span class="badge badge-verde">Concluído</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SEÇÃO PEDIDOS ===== -->
+    <section id="pedidos" class="content-section">
+        <h2>
+            <span>Pedidos</span>
+            <button class="btn btn-azul btn-sm" onclick="abrirModal('modal-pedido')">➕ Novo</button>
+        </h2>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+            <button class="btn btn-outline btn-sm">Todos</button>
+            <button class="btn btn-outline btn-sm">Aberto</button>
+            <button class="btn btn-outline btn-sm">Orçamento</button>
+            <button class="btn btn-outline btn-sm">Concluído</button>
+        </div>
+
+        <div class="card card-azul">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Nº</th><th>Cliente</th><th>Equipamento</th><th>Data</th><th>Status</th><th>Ação</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1001</td><td>Carlos Silva</td><td>Geladeira Frost Free</td><td>25/10</td><td><span class="badge badge-amarelo">Aberto</span></td><td><button class="btn btn-azul btn-sm">Ver</button></td></tr>
+                        <tr><td>1002</td><td>Maria Souza</td><td>Máq. Lavar</td><td>26/10</td><td><span class="badge badge-azul">Orçamento</span></td><td><button class="btn btn-azul btn-sm">Ver</button></td></tr>
+                        <tr><td>1003</td><td>João Pereira</td><td>Freezer</td><td>24/10</td><td><span class="badge badge-verde">Concluído</span></td><td><button class="btn btn-azul btn-sm">Ver</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SEÇÃO AGENDA ===== -->
+    <section id="agenda" class="content-section">
+        <h2><span>Agenda</span> <span style="font-size:0.9rem; font-weight:normal; color:#aaa;">26/10/2023</span></h2>
+        <div class="card card-azul">
+            <div class="list-item">
+                <div><strong>09:00</strong> – Carlos Silva – Geladeira – R. das Flores, 123</div>
+                <button class="btn btn-azul btn-sm">Check-in</button>
+            </div>
+            <div class="list-item">
+                <div><strong>14:00</strong> – Maria Souza – Máq. Lavar – Av. Central, 45</div>
+                <button class="btn btn-azul btn-sm">Check-in</button>
+            </div>
+            <div class="list-item">
+                <div><strong>16:30</strong> – Pedro Costa – Micro-ondas – Rua 10, 789</div>
+                <button class="btn btn-azul btn-sm">Check-in</button>
+            </div>
+        </div>
+        <button class="btn btn-azul btn-full">📅 Ver Calendário Completo</button>
+    </section>
+
+    <!-- ===== SEÇÃO CLIENTES ===== -->
+    <section id="clientes" class="content-section">
+        <h2>
+            <span>Clientes</span>
+            <button class="btn btn-azul btn-sm" onclick="abrirModal('modal-cliente')">➕ Novo</button>
+        </h2>
+        <div class="card card-azul">
+            <input type="text" placeholder="🔍 Buscar cliente por nome ou telefone..." style="width:100%; padding:12px; background:#2a2a2a; border:1px solid #444; color:#fff; border-radius:6px; margin-bottom:15px;">
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Nome</th><th>Telefone</th><th>Endereço</th><th>Ação</th></tr></thead>
+                    <tbody>
+                        <tr><td>Carlos Silva</td><td>(11) 99876-5432</td><td>R. das Flores, 123</td><td><button class="btn btn-azul btn-sm">Serviços</button></td></tr>
+                        <tr><td>Maria Souza</td><td>(11) 98765-4321</td><td>Av. Central, 45</td><td><button class="btn btn-azul btn-sm">Serviços</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SEÇÃO ESTOQUE ===== -->
+    <section id="estoque" class="content-section">
+        <h2>
+            <span>Estoque</span>
+            <button class="btn btn-azul btn-sm" onclick="abrirModal('modal-estoque')">➕ Novo Item</button>
+        </h2>
+        <div class="card card-azul">
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Item</th><th>Categoria</th><th>Qtd.</th><th>Alerta</th><th>Ação</th></tr></thead>
+                    <tbody>
+                        <tr><td>Compressor Embraco 1/4</td><td>Geladeira</td><td>5</td><td><span class="badge badge-verde">OK</span></td><td><button class="btn btn-azul btn-sm">Ajustar</button></td></tr>
+                        <tr><td>Motor Brastemp Ative</td><td>Máq. Lavar</td><td>2</td><td><span class="badge badge-amarelo">Baixo</span></td><td><button class="btn btn-azul btn-sm">Ajustar</button></td></tr>
+                        <tr><td>Termostato RC-2</td><td>Freezer</td><td>0</td><td><span class="badge badge-vermelho">Esgotado</span></td><td><button class="btn btn-azul btn-sm">Ajustar</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SEÇÃO FINANCEIRO ===== -->
+    <section id="financeiro" class="content-section">
+        <h2><span class="vermelho">Financeiro</span></h2>
+        <div class="grid-2">
+            <div class="card card-vermelho" style="text-align:center;">
+                <h3>Entradas (Mês)</h3>
+                <p style="font-size:2.2rem; color:#28a745;">R$ 4.500</p>
+            </div>
+            <div class="card card-vermelho" style="text-align:center;">
+                <h3>Saídas (Mês)</h3>
+                <p style="font-size:2.2rem; color:#dc3545;">R$ 1.200</p>
+            </div>
+        </div>
+        <div class="grid-4">
+            <button class="btn btn-vermelho btn-full" onclick="abrirModal('modal-recebimento')">💰 Recebimento</button>
+            <button class="btn btn-vermelho btn-full" onclick="abrirModal('modal-custo')">💸 Custo</button>
+            <button class="btn btn-vermelho btn-full">🧾 Emitir Recibo</button>
+            <button class="btn btn-vermelho btn-full">📊 Relatórios</button>
+        </div>
+        <div class="card card-vermelho">
+            <h3>Últimas Transações</h3>
+            <div class="list-item">
+                <span>26/10 – Cliente: Carlos Silva – <strong>R$ 350,00</strong></span>
+                <span class="badge badge-verde">Pago</span>
+            </div>
+            <div class="list-item">
+                <span>25/10 – Fornecedor: Peças MT – <strong>R$ 120,00</strong></span>
+                <span class="badge badge-vermelho">Pendente</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SEÇÃO PLANOS ===== -->
+    <section id="planos" class="content-section">
+        <h2><span class="vermelho">Planos & Preços</span></h2>
+        <div class="grid-2">
+            <div class="card card-vermelho" style="text-align:center;">
+                <h3>Básico Técnico</h3>
+                <p style="font-size:2rem;">R$ 49,90<span style="font-size:1rem; color:#aaa;">/mês</span></p>
+                <p>📋 Agenda</p><p>👥 Cadastro Clientes</p>
+                <button class="btn btn-vermelho btn-full">Assinar</button>
+            </div>
+            <div class="card card-destaque" style="text-align:center; border-image: linear-gradient(var(--azul), var(--vermelho)) 1; border-width: 3px;">
+                <h3 style="color:var(--azul);">Pro EJC</h3>
+                <p style="font-size:2.5rem;">R$ 99,90<span style="font-size:1rem; color:#aaa;">/mês</span></p>
+                <p>⭐ Tudo do Básico</p><p>💰 Financeiro Completo</p><p>🧾 Emissão de Recibos</p><p>📈 Relatórios Avançados</p>
+                <button class="btn btn-azul btn-full">🔥 Mais Assinado</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SEÇÃO CATÁLOGO ===== -->
+    <section id="catalogo" class="content-section">
+        <h2><span>Catálogo</span> e Diagnósticos</h2>
+        <div class="card card-azul">
+            <h3>Selecione uma Categoria</h3>
+            <div class="grid-4">
+                <button class="btn btn-azul btn-full" onclick="showDiagnostic('geladeira')">❄️ Geladeira</button>
+                <button class="btn btn-azul btn-full" onclick="showDiagnostic('lavar')">👕 Máq. Lavar</button>
+                <button class="btn btn-azul btn-full" onclick="showDiagnostic('micro')">🍽️ Micro-ondas</button>
+                <button class="btn btn-azul btn-full" onclick="showDiagnostic('freezer')">🧊 Freezer</button>
+            </div>
+            <div id="diagnostic-results" style="margin-top:20px;"></div>
+        </div>
+    </section>
+
+    <!-- ===== SEÇÃO RELATÓRIOS (NOVA) ===== -->
+    <section id="relatorios" class="content-section">
+        <h2><span>Relatórios</span> <span class="vermelho">Gerenciais</span></h2>
+
+        <div class="grid-2">
+            <div class="card card-azul">
+                <h3>📋 Pedidos por Status</h3>
+                <div style="display:flex; justify-content:space-around; padding:10px 0;">
+                    <div><span class="badge badge-amarelo">Aberto</span> 5</div>
+                    <div><span class="badge badge-azul">Orçamento</span> 2</div>
+                    <div><span class="badge badge-verde">Concluído</span> 8</div>
+                </div>
+                <div class="bar-chart">
+                    <div class="bar" style="height:60px;">5</div>
+                    <div class="bar bar-vermelho" style="height:30px;">2</div>
+                    <div class="bar" style="height:80px; background:#28a745;">8</div>
+                </div>
+                <button class="btn btn-azul btn-full" onclick="gerarRelatorio('pedidos')">📄 Gerar Relatório Detalhado</button>
+            </div>
+
+            <div class="card card-vermelho">
+                <h3>💰 Financeiro (Últimos 30 dias)</h3>
+                <div style="display:flex; justify-content:space-around; padding:10px 0;">
+                    <div><span style="color:#28a745;">Entradas</span> R$ 4.500</div>
+                    <div><span style="color:#dc3545;">Saídas</span> R$ 1.200</div>
+                    <div><span style="color:var(--azul);">Saldo</span> R$ 3.300</div>
+                </div>
+                <div class="bar-chart">
+                    <div class="bar" style="height:90px; background:#28a745;">4.5k</div>
+                    <div class="bar bar-vermelho" style="height:30px;">1.2k</div>
+                    <div class="bar" style="height:70px; background:var(--azul);">3.3k</div>
+                </div>
+                <button class="btn btn-vermelho btn-full" onclick="gerarRelatorio('financeiro')">📄 Gerar Relatório Financeiro</button>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card card-azul">
+                <h3>📦 Estoque – Itens Críticos</h3>
+                <ul style="list-style:none; padding:0;">
+                    <li class="list-item">Termostato RC-2 – <span class="badge badge-vermelho">0 unidades</span></li>
+                    <li class="list-item">Motor Brastemp – <span class="badge badge-amarelo">2 unidades</span></li>
+                </ul>
+                <button class="btn btn-azul btn-full" onclick="gerarRelatorio('estoque')">📄 Relatório de Estoque</button>
+            </div>
+            <div class="card card-azul">
+                <h3>👥 Clientes – Top 5</h3>
+                <ul style="list-style:none; padding:0;">
+                    <li class="list-item">Carlos Silva – 4 serviços</li>
+                    <li class="list-item">Maria Souza – 3 serviços</li>
+                    <li class="list-item">João Pereira – 2 serviços</li>
+                </ul>
+                <button class="btn btn-azul btn-full" onclick="gerarRelatorio('clientes')">📄 Relatório de Clientes</button>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2023 EJC Refrigeração MAQ – Todos os direitos reservados.</p>
+</footer>
+
+<!-- ===== MODAIS ===== -->
+<!-- Modal Pedido -->
+<div id="modal-pedido" class="modal-overlay" onclick="fecharModal(event, 'modal-pedido')">
+    <div class="modal" onclick="event.stopPropagation();">
+        <h3>➕ Novo Pedido</h3>
+        <label>Cliente</label><input type="text" placeholder="Nome do cliente">
+        <label>Equipamento</label><input type="text" placeholder="Ex: Geladeira Frost Free">
+        <label>Data</label><input type="date" value="2023-10-26">
+        <label>Descrição</label><textarea rows="2" placeholder="Problema relatado..."></textarea>
+        <div class="btn-group">
+            <button class="btn btn-vermelho" onclick="fecharModal(null, 'modal-pedido')">Cancelar</button>
+            <button class="btn btn-azul" onclick="fecharModal(null, 'modal-pedido'); alert('Pedido criado!')">Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cliente -->
+<div id="modal-cliente" class="modal-overlay" onclick="fecharModal(event, 'modal-cliente')">
+    <div class="modal" onclick="event.stopPropagation();">
+        <h3>➕ Novo Cliente</h3>
+        <label>Nome</label><input type="text" placeholder="Nome completo">
+        <label>Telefone</label><input type="text" placeholder="(00) 00000-0000">
+        <label>Endereço</label><input type="text" placeholder="Rua, número, bairro">
+        <div class="btn-group">
+            <button class="btn btn-vermelho" onclick="fecharModal(null, 'modal-cliente')">Cancelar</button>
+            <button class="btn btn-azul" onclick="fecharModal(null, 'modal-cliente'); alert('Cliente salvo!')">Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Estoque -->
+<div id="modal-estoque" class="modal-overlay" onclick="fecharModal(event, 'modal-estoque')">
+    <div class="modal" onclick="event.stopPropagation();">
+        <h3>➕ Novo Item</h3>
+        <label>Item</label><input type="text" placeholder="Nome do material">
+        <label>Categoria</label><select><option>Geladeira</option><option>Máq. Lavar</option><option>Micro-ondas</option><option>Freezer</option></select>
+        <label>Quantidade</label><input type="number" value="1">
+        <div class="btn-group">
+            <button class="btn btn-vermelho" onclick="fecharModal(null, 'modal-estoque')">Cancelar</button>
+            <button class="btn btn-azul" onclick="fecharModal(null, 'modal-estoque'); alert('Item adicionado!')">Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Recebimento -->
+<div id="modal-recebimento" class="modal-overlay" onclick="fecharModal(event, 'modal-recebimento')">
+    <div class="modal" onclick="event.stopPropagation();">
+        <h3>💰 Novo Recebimento</h3>
+        <label>Cliente</label><input type="text" placeholder="Nome">
+        <label>Valor (R$)</label><input type="number" step="0.01" placeholder="0,00">
+        <label>Data</label><input type="date" value="2023-10-26">
+        <div class="btn-group">
+            <button class="btn btn-vermelho" onclick="fecharModal(null, 'modal-recebimento')">Cancelar</button>
+            <button class="btn btn-azul" onclick="fecharModal(null, 'modal-recebimento'); alert('Recebimento registrado!')">Registrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Custo -->
+<div id="modal-custo" class="modal-overlay" onclick="fecharModal(event, 'modal-custo')">
+    <div class="modal" onclick="event.stopPropagation();">
+        <h3>💸 Novo Custo</h3>
+        <label>Descrição</label><input type="text" placeholder="Ex: Compra de peças">
+        <label>Valor (R$)</label><input type="number" step="0.01" placeholder="0,00">
+        <label>Data</label><input type="date" value="2023-10-26">
+        <div class="btn-group">
+            <button class="btn btn-vermelho" onclick="fecharModal(null, 'modal-custo')">Cancelar</button>
+            <button class="btn btn-azul" onclick="fecharModal(null, 'modal-custo'); alert('Custo registrado!')">Registrar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== NAVEGAÇÃO =====
+    function showSection(sectionId) {
+        document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(sectionId);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('nav a').forEach(link => link.classList.remove('active'));
+        const navLinks = document.querySelectorAll('nav a');
+        for (let link of navLinks) {
+            if (link.textContent.toLowerCase().includes(sectionId.substring(0, 3)) ||
+                (sectionId === 'inicio' && link.textContent.includes('Início'))) {
+                link.classList.add('active');
+                break;
+            }
+        }
+        // Fecha modais abertos
+        document.querySelectorAll('.modal-overlay.aberto').forEach(m => m.classList.remove('aberto'));
+    }
+
+    // ===== MODAIS =====
+    function abrirModal(id) {
+        document.getElementById(id).classList.add('aberto');
+    }
+
+    function fecharModal(event, id) {
+        if (event && event.target !== event.currentTarget) return;
+        document.getElementById(id).classList.remove('aberto');
+    }
+
+    // Fecha modais ao pressionar ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay.aberto').forEach(m => m.classList.remove('aberto'));
+        }
+    });
+
+    // ===== CATÁLOGO =====
+    function showDiagnostic(category) {
+        const results = document.getElementById('diagnostic-results');
+        const data = {
+            geladeira: { title: 'Geladeira', desc: 'Não gela.', cause: 'Falha no compressor, gás baixo, sensor.', material: 'Compressor Embraco 1/4' },
+            lavar: { title: 'Máquina de Lavar', desc: 'Não joga água fora.', cause: 'Eletrobomba queimada ou entupimento.', material: 'Eletrobomba Universal' },
+            micro: { title: 'Micro-ondas', desc: 'Gira prato mas não esquenta.', cause: 'Magnetron ou capacitor queimado.', material: 'Magnetron Samsung (ver modelo)' },
+            freezer: { title: 'Freezer', desc: 'Gelo excessivo ou contínuo.', cause: 'Borracha vedação, termostato.', material: 'Termostato RC-2' }
+        };
+        const info = data[category];
+        results.innerHTML = `
+            <div class="card card-azul">
+                <h4>${info.title}</h4>
+                <p><strong>Problema:</strong> ${info.desc}</p>
+                <p><strong>Possível Causa:</strong> ${info.cause}</p>
+                <p><strong>Material Recomendado:</strong> ${info.material}</p>
+            </div>
+        `;
+    }
+
+    // ===== RELATÓRIOS =====
+    function gerarRelatorio(tipo) {
+        const mensagens = {
+            pedidos: '📋 Relatório de Pedidos gerado (simulado).\nTotal de pedidos: 15\nAbertos: 5 | Orçamento: 2 | Concluídos: 8',
+            financeiro: '💰 Relatório Financeiro gerado.\nEntradas: R$ 4.500 | Saídas: R$ 1.200 | Saldo: R$ 3.300',
+            estoque: '📦 Relatório de Estoque gerado.\nItens críticos: 2\nTermostato RC-2: 0 | Motor Brastemp: 2',
+            clientes: '👥 Relatório de Clientes gerado.\nTop 5 clientes por serviços: Carlos Silva, Maria Souza, João Pereira...'
+        };
+        alert(mensagens[tipo] || 'Relatório gerado com sucesso!');
+    }
+
+    // ===== INICIALIZAÇÃO =====
+    // Mostra a seção ativa ao carregar (já está definida)
+    // Adiciona um pequeno efeito nos gráficos de barra (apenas visual)
+    document.querySelectorAll('.bar').forEach(bar => {
+        const h = bar.style.height;
+        bar.style.height = '0px';
+        setTimeout(() => bar.style.height = h, 100);
+    });
+</script>
+
+</body>
+</html>
